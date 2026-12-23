@@ -1,0 +1,64 @@
+# Maintainer: LanFlare Authors
+
+pkgname=lanflare
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Ultra-fast, zero-config, secure local network file sharing (CLI and Desktop, LocalSend-compatible)"
+arch=('x86_64')
+url="https://github.com/fokx/lanflare"
+license=('Apache-2.0')
+depends=('webkit2gtk-4.1' 'gtk3' 'hicolor-icon-theme')
+optdepends=('libayatana-appindicator: system tray icon support')
+makedepends=('rust' 'nodejs' 'git')
+options=('!lto')
+source=("${pkgname}::git+file://${startdir}")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/$pkgname"
+    if [[ ! -f Cargo.lock && -f "$startdir/Cargo.lock" ]]; then
+        cp "$startdir/Cargo.lock" Cargo.lock
+    fi
+}
+
+build() {
+    cd "$srcdir/$pkgname/web"
+    pnpm install --frozen-lockfile
+    pnpm build
+
+    cd "$srcdir/$pkgname"
+    export CARGO_TARGET_DIR=target
+    local cargo_flags=(--release --bins -p lanflare -p lanflare-cli -p lanflare-desktop)
+    if [[ -f Cargo.lock ]]; then
+        cargo_flags+=(--locked)
+    fi
+    cargo build "${cargo_flags[@]}"
+}
+
+package() {
+    cd "$srcdir/$pkgname"
+
+    install -Dm755 target/release/lanflare "$pkgdir/usr/bin/lanflare"
+    install -Dm755 target/release/lanflare-cli "$pkgdir/usr/bin/lanflare-cli"
+    install -Dm755 target/release/lanflare-desktop "$pkgdir/usr/bin/lanflare-desktop"
+
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/lanflare.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=LanFlare
+Comment=Ultra-fast, zero-config, secure local network file sharing
+Exec=lanflare-desktop
+Icon=lanflare
+Terminal=false
+Categories=Network;FileTransfer;Utility;
+StartupWMClass=lanflare-desktop
+EOF
+
+    install -Dm644 crates/lanflare-desktop/icons/32x32.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/lanflare.png"
+    install -Dm644 crates/lanflare-desktop/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/lanflare.png"
+    install -Dm644 crates/lanflare-desktop/icons/128x128@2x.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/lanflare.png"
+    install -Dm644 crates/lanflare-desktop/icons/icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/lanflare.png"
+
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
