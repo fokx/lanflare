@@ -1,7 +1,7 @@
 # Maintainer: LanFlare Authors
 
 pkgname=lanflare
-pkgver=0.5.0
+pkgver=0.6.0
 pkgrel=1
 pkgdesc="Ultra-fast, zero-config, secure local network file sharing (CLI and Desktop, LocalSend-compatible)"
 arch=('x86_64')

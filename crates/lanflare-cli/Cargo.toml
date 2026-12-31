@@ -19,7 +19,7 @@ name = "lanflare-cli"
 path = "src/main.rs"
 
 [dependencies]
-lanflare = { path = "../lanflare", version = "0.5.0" }
+lanflare = { path = "../lanflare", version = "0.6.0" }
 
 tokio = { workspace = true }
 tracing-subscriber = { workspace = true }
@@ -27,6 +27,6 @@ anyhow = { workspace = true }
 
 [dev-dependencies]
 clap = { workspace = true }
-lanflare-proto = { path = "../lanflare-proto", version = "0.5.0" }
-lanflare-core = { path = "../lanflare-core", version = "0.5.0" }
+lanflare-proto = { path = "../lanflare-proto", version = "0.6.0" }
+lanflare-core = { path = "../lanflare-core", version = "0.6.0" }
 
